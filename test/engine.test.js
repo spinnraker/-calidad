@@ -24,7 +24,7 @@ test('every meal is built only from foods in the table, with sensible amounts', 
 });
 
 test('everything is gluten-free and pescatarian, with no tofu', () => {
-  const banned = /wheat|barley|rye|spelt|farro|bulgur|couscous|seitan|semolina|tofu|chicken|turkey|beef|pork|bacon|ham\b|lamb|sausage/i;
+  const banned = /wheat|barley|\brye\b|spelt|farro|bulgur|couscous|seitan|semolina|tempeh|malt|miso|soy sauce|teriyaki|hoisin|panko|crumb|cracker|granola|pretzel|flour|bouillon|tofu|chicken|turkey|beef|pork|bacon|ham\b|lamb|sausage/i;
   for (const [id, food] of Object.entries(E.FOODS)) assert.doesNotMatch(`${id} ${food.name} ${food.portion}`, banned, id);
   for (const meal of E.MEALS) assert.doesNotMatch(`${meal.name} ${meal.extras} ${meal.how}`, banned, meal.id);
   // Bread and pasta only in their gluten-free forms.
@@ -33,6 +33,19 @@ test('everything is gluten-free and pescatarian, with no tofu', () => {
     if (/pasta/i.test(food.name)) assert.match(food.name, /lentil|chickpea/i);
     if (/oat/i.test(food.name)) assert.match(food.name, /certified GF/i);
   }
+  // Foods some brands make with gluten are flagged, so each meal says to buy them labelled gluten-free.
+  const risky = /oat|bread|pasta|tortilla|rice cake|whey|soy milk|powder|roasted|sauce|salsa/i;
+  for (const [id, food] of Object.entries(E.FOODS)) {
+    if (risky.test(food.name) && id !== 'vega' && id !== 'collagen') assert.equal(food.label, true, id);
+  }
+  // Broth and baking powder in the extras must say gluten-free.
+  for (const meal of E.MEALS) {
+    assert.doesNotMatch(meal.extras, /chili powder|curry powder|seasoning|spice blend/i, `${meal.id}: spice blends can hide wheat`);
+    for (const word of ['broth', 'baking powder']) {
+      if (meal.extras.includes(word)) assert.match(meal.extras, new RegExp(`gluten-free ${word}`), meal.id);
+    }
+  }
+  assert.deepEqual(E.glutenLabels(E.MEAL_BY_ID['shrimp-tacos']), ['Corn tortillas (100% corn)', 'Salsa']);
 });
 
 test('the library covers every meal of the day', () => {

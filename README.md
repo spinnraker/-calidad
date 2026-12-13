@@ -1,6 +1,6 @@
 # Calidad
 
-Meal ideas and guidance for every meal of the day: high protein, low saturated fat, more soluble fiber, fatty fish twice a week, and fed training. Gluten-free and pescatarian (no tofu). Same look and setup as Habito and Work it: black and white, no account, works offline.
+Meal ideas and guidance for every meal of the day: high protein, low saturated fat, more soluble fiber, fatty fish twice a week, and fed training. Gluten-free and pescatarian (no tofu or tempeh). Same look and setup as Habito and Work it: black and white, no account, works offline.
 
 ## Use it
 
@@ -41,9 +41,9 @@ Everything stays on the device.
 
 ## The meal database
 
-`src/engine/foods.js` holds 69 foods, one typical portion each, with protein, saturated fat and soluble fiber. `src/engine/meals.js` builds every meal from those foods (meals marked `mine: true` are yours, kept exactly as you make them and listed first), so its numbers add up on their own. To add a meal, add a line there using food ids; if you need a new food, add it to `foods.js` first. `npm test` checks every meal uses known foods, that main meals bring at least 25 g protein, that before-training meals stay light, and that nothing has gluten, meat or tofu in it.
+`src/engine/foods.js` holds 72 foods, one typical portion each, with protein, saturated fat and soluble fiber. `src/engine/meals.js` builds every meal from those foods (meals marked `mine: true` are yours, kept exactly as you make them and listed first), so its numbers add up on their own. To add a meal, add a line there using food ids; if you need a new food, add it to `foods.js` first. `npm test` checks every meal uses known foods, that main meals bring at least 25 g protein, that before-training meals stay light, and that nothing has gluten, meat, tofu or tempeh in it, and that foods some brands make with gluten are flagged.
 
-Numbers are estimates: protein and saturated fat from USDA FoodData Central, soluble fiber from published soluble-fiber tables (most food databases don't list it). Brands and cooking change them. **Gluten-free**: oats, whey, corn tortillas, sauces and tamari only count when the package says gluten-free.
+Numbers are estimates: protein and saturated fat from USDA FoodData Central, soluble fiber from published soluble-fiber tables (most food databases don't list it). Brands and cooking change them. **Gluten-free**: foods marked `label: true` (oats, oat bran, GF bread, 100% corn tortillas, plain rice cakes, whey, soy milk, peanut butter and greens powders, roasted chickpeas, lentil pasta, marinara, salsa) are only gluten-free when the package says so; each meal lists the ones it uses under "Buy labelled gluten-free". Broth and baking powder are always written as gluten-free.
 
 Ideas and estimates, not medical advice. Your doctor sets your targets.
 

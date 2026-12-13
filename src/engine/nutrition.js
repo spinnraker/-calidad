@@ -98,3 +98,8 @@ export function mealsFor(slot) {
   const list = MEALS.filter((meal) => meal.slots.includes(slot));
   return [...list.filter((meal) => meal.mine), ...list.filter((meal) => !meal.mine)];
 }
+
+// Foods in a meal that are only gluten-free when the package says so.
+export function glutenLabels(meal) {
+  return [...new Set(meal.items.map(([id]) => FOODS[id]).filter((food) => food.label).map((food) => food.name))];
+}

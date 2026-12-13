@@ -1,7 +1,7 @@
 // Offline support and automatic updates. Every file comes from the network
 // first, so a change on the server shows up on the next open; the cache is the
 // fallback when offline or when the network takes more than 3 seconds.
-const CACHE = 'calidad-1.4.0'; // keep in step with VERSION in src/engine/version.js
+const CACHE = 'calidad-1.4.1'; // keep in step with VERSION in src/engine/version.js
 const FILES = [
   './',
   'index.html',

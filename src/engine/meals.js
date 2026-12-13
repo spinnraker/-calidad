@@ -7,8 +7,10 @@
 // extras: things that add flavour but no meaningful protein, sat fat or fiber.
 // mine: a meal you actually eat, as you make it. Shown first, marked "your usual".
 //
-// Pescatarian, no tofu, and everything gluten-free (a test checks every meal
-// is built only from foods in foods.js, which has no gluten).
+// Pescatarian, no tofu or tempeh, and everything gluten-free: a test checks
+// every meal is built only from foods in foods.js, which has no gluten, and
+// that broth and baking powder in the extras say gluten-free. Plain single
+// spices (not blends like chili or curry powder), vinegars (not malt), capers and Dijon are gluten-free.
 
 const m = (id, name, slots, items, extras, how, more = {}) => ({ id, name, slots, items, extras, how, ...more });
 
@@ -51,10 +53,6 @@ export const MEALS = [
     [['whey', 1], ['skim', 1], ['berries', 1], ['banana', 0.5, '½'], ['oats', 0.5, '¼ cup dry'], ['flax', 1]],
     'ice',
     'Blend everything. Frozen berries make it thick without ice.'),
-  m('tempeh-hash', 'Tempeh and sweet potato hash with spinach and egg whites', ['breakfast', 'post'],
-    [['tempeh', 1], ['sweetPotato', 1], ['spinach', 1], ['whites', 1], ['oliveOil', 2, '2 tsp']],
-    'smoked paprika, onion, garlic',
-    'Dice and brown the sweet potato in the oil (microwave it 3 minutes first to speed it up), add crumbled tempeh and spinach, then pour in the whites.'),
   m('bean-scramble', 'Egg-white scramble with black beans and peppers in corn tortillas', ['breakfast'],
     [['whites', 1.5, '5 large'], ['egg', 1], ['blackBeans', 1], ['peppers', 0.5, '½ cup'], ['salsa', 1], ['cornTortillas', 1], ['oliveOil', 1]],
     'cumin, cilantro, lime',
@@ -65,7 +63,7 @@ export const MEALS = [
     'Mash the sardines with lemon and pepper, pile on toast with sliced tomato. Orange on the side.'),
   m('protein-pancakes', 'Oat and egg-white protein pancakes with berries', ['breakfast', 'post'],
     [['oats', 1], ['whites', 1], ['whey', 0.5, '½ scoop'], ['banana', 0.5, '½'], ['berries', 0.5, '½ cup'], ['oliveOil', 1]],
-    'baking powder, cinnamon',
+    'gluten-free baking powder, cinnamon',
     'Blend oats, whites, whey, banana and a pinch of baking powder. Cook small pancakes in a lightly oiled pan. Top with berries.'),
 
   // ----- before training -----
@@ -147,7 +145,7 @@ export const MEALS = [
     'Break the sardines into the beans, use a little of their oil and lemon as the dressing.'),
   m('lentil-soup', 'Lentil and kale soup with a Greek yogurt swirl', ['lunch', 'dinner'],
     [['lentils', 2, '1 cup cooked'], ['carrots', 0.5, '½ cup'], ['kale', 1], ['oliveOil', 1], ['greek', 0.5, '⅓ cup']],
-    'onion, garlic, cumin, broth',
+    'onion, garlic, cumin, gluten-free broth',
     'Make a big pot: it keeps 4 days. Swirl in yogurt when serving.'),
   m('edamame-quinoa-salad', 'Edamame and quinoa salad with carrots and peppers', ['lunch'],
     [['edamame', 1], ['quinoa', 1], ['carrots', 0.5, '½ cup shredded'], ['peppers', 0.5, '½ cup'], ['oliveOil', 1]],
@@ -155,12 +153,8 @@ export const MEALS = [
     'Toss everything cold. Packs well.'),
   m('shrimp-tacos', 'Shrimp and black bean tacos with slaw', ['lunch', 'dinner'],
     [['shrimp', 1], ['blackBeans', 1], ['cornTortillas', 1.5, '3 small'], ['cabbage', 1], ['avocado', 1], ['salsa', 1]],
-    'lime, chili powder, cilantro',
-    'Sear chili-dusted shrimp 2 minutes a side. Fill tortillas with beans, shrimp, slaw and avocado.'),
-  m('tempeh-stir-fry', 'Tempeh and broccoli stir-fry with edamame and brown rice', ['lunch', 'dinner'],
-    [['tempeh', 1], ['broccoli', 1], ['edamame', 0.5, '½ cup'], ['brownRice', 1], ['oliveOil', 1]],
-    'ginger, garlic, tamari (GF soy sauce)',
-    'Steam the tempeh 10 minutes first to take the bitterness out, then stir-fry with the broccoli and edamame.'),
+    'lime, cumin, smoked paprika, cilantro',
+    'Dust the shrimp with cumin and paprika and sear them 2 minutes a side. Fill tortillas with beans, shrimp, slaw and avocado.'),
   m('tuna-sweet-potato', 'Tuna-stuffed sweet potato with broccoli', ['lunch'],
     [['tuna', 1], ['sweetPotato', 1], ['greek', 0.5, '⅓ cup'], ['broccoli', 1]],
     'lemon, Dijon, dill',
@@ -209,7 +203,7 @@ export const MEALS = [
     'Pat scallops very dry; sear 90 seconds a side in a hot pan.'),
   m('mussels-beans', 'Mussels in tomato broth with white beans', ['dinner'],
     [['mussels', 1], ['whiteBeans', 1], ['marinara', 1]],
-    'garlic, white wine or broth, parsley',
+    'garlic, white wine or gluten-free broth, parsley',
     'Simmer the sauce and beans with a splash of broth, add the mussels and cover until they open.'),
   m('sardine-puttanesca', 'Sardine puttanesca with lentil pasta', ['dinner'],
     [['sardines', 1], ['lentilPasta', 1], ['marinara', 1], ['spinach', 1]],
@@ -217,12 +211,8 @@ export const MEALS = [
     'Break the sardines into the sauce with capers and olives; toss with the pasta and spinach.'),
   m('bean-chili', 'Black bean and sweet potato chili with Greek yogurt', ['dinner', 'lunch'],
     [['blackBeans', 1], ['kidneyBeans', 1], ['sweetPotato', 1], ['peppers', 0.5, '½ cup'], ['greek', 0.5, '⅓ cup'], ['oliveOil', 1]],
-    'onion, crushed tomatoes, cumin, chili powder',
+    'onion, crushed tomatoes, cumin, smoked paprika, ground chipotle',
     'A big pot freezes well. Greek yogurt instead of sour cream or cheese.'),
-  m('tempeh-curry', 'Tempeh and chickpea tomato curry with spinach and rice', ['dinner'],
-    [['tempeh', 1], ['chickpeas', 1], ['spinach', 1], ['brownRice', 1], ['oliveOil', 1]],
-    'curry powder, crushed tomatoes, ginger, a spoon of yogurt off the heat',
-    'Tomato-based instead of coconut milk: that alone saves 10+ g of sat fat.'),
   m('salmon-cakes', 'Salmon cakes with slaw and sweet potato', ['dinner'],
     [['salmonCan', 1], ['egg', 1], ['oats', 0.5, '¼ cup, blitzed'], ['cabbage', 1], ['sweetPotato', 1], ['greek', 0.25, '3 tbsp']],
     'Dijon, lemon, scallion',

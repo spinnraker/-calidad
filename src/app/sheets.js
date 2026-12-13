@@ -43,6 +43,7 @@ function mealSheet(id) {
   const meal = E.MEAL_BY_ID[id];
   const t = E.TOTALS[id];
   const high = E.highSatItems(meal);
+  const labels = E.glutenLabels(meal).map((name) => name.toLowerCase());
   const fish = t.fish ? `<p class="hint">Counts as ${E.fraction(t.fish)} fatty fish serving${t.fish > 1 ? 's' : ''} toward your ${S.settings.fishPerWeek} a week.</p>` : '';
 
   return `<div class="sheet-top"><button data-action="close">Back</button></div>
@@ -58,6 +59,7 @@ function mealSheet(id) {
     <div class="results">${meal.items.map((item) =>
       `<p><span>${esc(E.FOODS[item[0]].name)}</span><span>${esc(E.amount(item))}</span></p>`).join('')}</div>
     ${meal.extras ? `<p class="hint">Plus: ${esc(meal.extras)}</p>` : ''}
+    ${labels.length ? `<p class="hint">Buy labelled gluten-free: ${esc(labels.join(', '))}.</p>` : ''}
     <p class="section-label">How to make it</p>
     <p class="note">${esc(meal.how)}</p>
     ${high.map((h) => `<p class="hint">${esc(h.name)} has ${h.satFat} g sat fat on its own: keep the rest of the day lean.</p>`).join('')}
