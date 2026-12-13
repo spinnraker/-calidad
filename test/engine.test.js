@@ -47,7 +47,8 @@ test('the library covers every meal of the day', () => {
 });
 
 test('main meals bring real protein; before-training meals stay light', () => {
-  for (const meal of E.MEALS) {
+  // Your own meals are kept exactly as you make them.
+  for (const meal of E.MEALS.filter((x) => !x.mine)) {
     const t = E.TOTALS[meal.id];
     if (meal.slots.some((s) => ['breakfast', 'lunch', 'dinner', 'post'].includes(s))) {
       assert.ok(t.protein >= 25, `${meal.id}: ${t.protein} g protein`);
@@ -90,6 +91,14 @@ test('fiber boosters are the richest sources, best first', () => {
 });
 
 // ---------- the screen ----------
+
+test('your morning shake comes first for breakfast and before training', () => {
+  const t = E.TOTALS['morning-shake'];
+  assert.equal(E.mealsFor('breakfast')[0].id, 'morning-shake');
+  assert.equal(E.mealsFor('pre')[0].id, 'morning-shake');
+  assert.ok(t.protein >= 44 && t.protein <= 48, `${t.protein} g protein, about what your tracker shows`);
+  assert.ok(t.satFat <= 2);
+});
 
 test('every meal button has a guide and ideas', () => {
   assert.deepEqual([...E.SLOT_ORDER].sort(), SLOT_IDS.slice().sort());

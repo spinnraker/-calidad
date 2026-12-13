@@ -5,15 +5,23 @@
 // training) and post (after training).
 // items: [food id, how many portions, what to call the amount (optional)].
 // extras: things that add flavour but no meaningful protein, sat fat or fiber.
+// mine: a meal you actually eat, as you make it. Shown first, marked "your usual".
 //
 // Pescatarian, no tofu, and everything gluten-free (a test checks every meal
 // is built only from foods in foods.js, which has no gluten).
 
-const m = (id, name, slots, items, extras, how) => ({ id, name, slots, items, extras, how });
+const m = (id, name, slots, items, extras, how, more = {}) => ({ id, name, slots, items, extras, how, ...more });
 
 // ---------- meals ----------
 
 export const MEALS = [
+  // ----- yours -----
+  m('morning-shake', 'Your morning shake', ['breakfast', 'pre'],
+    [['vega', 1], ['pbPowder', 1.75, 'about 3½ tbsp (105 cal)'], ['collagen', 1], ['greensPowder', 1], ['banana', 0.5, '½ (52 cal)']],
+    '',
+    'Your everyday breakfast before training: Vega chocolate protein, peanut butter powder, marine collagen, duckweed & greens and half a banana. Shake or blend everything together.',
+    { mine: true }),
+
   // ----- breakfast -----
   m('oats-whey', 'Oats with psyllium, flax, berries, walnuts and whey', ['breakfast', 'post'],
     [['oats', 1], ['psyllium', 1], ['flax', 1], ['berries', 0.5, '½ cup'], ['walnuts', 1], ['whey', 1]],

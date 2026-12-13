@@ -13,7 +13,7 @@ No dependencies and no build step. To put it on your iPhone, host the folder on 
 
 ## What it does
 
-One screen. Tap a meal at the top: **Breakfast, Lunch, Dinner, Snack, Before training, After training**. You get a short guide for that meal (what to aim for, a few tips), then a list of ideas. Each idea shows its protein and a few plain words: *fatty fish*, *high fiber*, *low sat fat*, *higher sat fat*. Tap an idea for what's in it, the amounts, how to make it, and its numbers.
+One screen. Tap a meal at the top: **Breakfast, Lunch, Dinner, Snack, Before training, After training**. You get a short guide for that meal (what to aim for, a few tips), then a list of ideas. Each idea shows its protein and a few plain words: *fatty fish*, *high fiber*, *low sat fat*, *higher sat fat*. Tap an idea for what's in it, the amounts, how to make it, and its numbers. Meals you actually eat (marked *your usual*, like your morning shake) come first.
 
 **Daily basics** covers the day as a whole: the targets and why they matter, swaps for less saturated fat, and the easiest soluble-fiber add-ons.
 
@@ -31,7 +31,7 @@ The app opens on the meal for the time of day (breakfast before 11, lunch until 
 
 ## The meal database
 
-`src/engine/foods.js` holds 69 foods, one typical portion each, with protein, saturated fat and soluble fiber. `src/engine/meals.js` builds every meal from those foods, so its numbers add up on their own. To add a meal, add a line there using food ids; if you need a new food, add it to `foods.js` first. `npm test` checks every meal uses known foods, that main meals bring at least 25 g protein, that before-training meals stay light, and that nothing has gluten, meat or tofu in it.
+`src/engine/foods.js` holds 69 foods, one typical portion each, with protein, saturated fat and soluble fiber. `src/engine/meals.js` builds every meal from those foods (meals marked `mine: true` are yours, kept exactly as you make them and listed first), so its numbers add up on their own. To add a meal, add a line there using food ids; if you need a new food, add it to `foods.js` first. `npm test` checks every meal uses known foods, that main meals bring at least 25 g protein, that before-training meals stay light, and that nothing has gluten, meat or tofu in it.
 
 Numbers are estimates: protein and saturated fat from USDA FoodData Central, soluble fiber from published soluble-fiber tables (most food databases don't list it). Brands and cooking change them. **Gluten-free**: oats, whey, corn tortillas, sauces and tamari only count when the package says gluten-free.
 

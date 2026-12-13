@@ -93,6 +93,8 @@ export function tags(t) {
   return out;
 }
 
+/** The ideas for one meal; meals you actually eat come first. */
 export function mealsFor(slot) {
-  return MEALS.filter((meal) => meal.slots.includes(slot));
+  const list = MEALS.filter((meal) => meal.slots.includes(slot));
+  return [...list.filter((meal) => meal.mine), ...list.filter((meal) => !meal.mine)];
 }

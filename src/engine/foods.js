@@ -44,6 +44,14 @@ export const FOODS = {
   tempeh: f('Tempeh', '3 oz (85 g)', 17, 1.9, 0.4),
   edamame: f('Edamame, shelled', '1 cup (155 g)', 18, 0.9, 1.5),
 
+  // Your morning shake. Vega from its label (44 g scoop: 30 g protein, 1 g sat
+  // fat, 2 g fiber, labelled gluten-free); the rest from typical labels.
+  // Greens blends sometimes contain barley or wheat grass: check yours says gluten-free.
+  vega: f('Vega Performance Protein + Recovery, chocolate', '1 scoop (44 g)', 30, 1, 0.5),
+  pbPowder: f('Peanut butter powder', '2 tbsp (12 g)', 6, 0.3, 0.2),
+  collagen: f('Marine collagen peptides', '1 small scoop (about 4 g)', 3.5, 0, 0),
+  greensPowder: f('Duckweed & greens superfood powder', '1 serving', 1.5, 0, 0.2),
+
   // Legumes (cooked)
   blackBeans: f('Black beans', '½ cup cooked', 7.6, 0.1, 2.4),
   whiteBeans: f('White beans (cannellini, navy)', '½ cup cooked', 8, 0.1, 2.2),

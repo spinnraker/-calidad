@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.2.0** | Dec 13, 2026 | Updates itself: the newest version loads whenever you're online and the app reloads into it on its own (after you close a meal you're reading). No banner, nothing to tap. Offline it still works from the saved copy. |
+| **1.3.0** | Dec 13, 2026 | Your morning shake (Vega chocolate, peanut butter powder, marine collagen, duckweed & greens, ½ banana) is first under Breakfast and Before training, marked "your usual". |
+| 1.2.0 | Dec 13, 2026 | Updates itself: the newest version loads whenever you're online and the app reloads into it on its own (after you close a meal you're reading). No banner, nothing to tap. Offline it still works from the saved copy. |
 | 1.1.0 | Dec 13, 2026 | Simpler: one screen. Pick a meal to see its guide and ideas; tap an idea for what's in it and how to make it. No picking, totals, settings or training setup. Daily basics (targets, swaps, fiber) has its own button. |
 | 1.0.0 | Dec 13, 2026 | First version: Today with ideas for each meal ranked by what's left of the day, 59 gluten-free pescatarian meals, the Guide, favorites, training days, backup. |
 

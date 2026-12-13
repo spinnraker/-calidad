@@ -33,7 +33,7 @@ function mealView(slot) {
 
 function ideaRow(meal) {
   const t = E.TOTALS[meal.id];
-  const tags = [`${t.protein} g protein`, ...E.tags(t)].join(' · ');
+  const tags = [...(meal.mine ? ['your usual'] : []), `${t.protein} g protein`, ...E.tags(t)].join(' · ');
   return `<button class="idea" data-action="meal" data-id="${meal.id}">
     <b>${esc(meal.name)}</b><small>${esc(tags)}</small>
   </button>`;
