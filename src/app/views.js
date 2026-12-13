@@ -1,7 +1,7 @@
 // The one screen: pick a meal, read the guide for it, browse the ideas.
 
 import * as E from '../engine/index.js';
-import { app } from './base.js';
+import { ICON, app } from './base.js';
 import { esc } from './helpers.js';
 import { S } from './store.js';
 
@@ -10,7 +10,10 @@ const SHORT = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack:
 export function render() {
   const tabs = [...E.SLOT_ORDER, 'basics'].map((id) =>
     `<button class="chip" data-action="tab" data-tab="${id}" aria-pressed="${S.tab === id}">${SHORT[id]}</button>`).join('');
-  app.innerHTML = `<h1 class="app-title">Calidad</h1>
+  app.innerHTML = `<header class="title-row">
+      <h1 class="app-title">Calidad</h1>
+      <button class="icon-btn" data-action="settings" aria-label="Settings">${ICON.more}</button>
+    </header>
     <p class="lead">What to eat, meal by meal.</p>
     <nav class="chips meal-tabs" aria-label="Meals">${tabs}</nav>
     ${S.tab === 'basics' ? basicsView() : mealView(S.tab)}`;
@@ -46,7 +49,7 @@ function basicsView() {
       <h2>Daily basics</h2>
       <p class="aim">What to aim for across the day, and why.</p>
     </section>
-    <div class="rules">${E.BASICS.map(([title, value, why]) =>
+    <div class="rules">${E.basics(S.settings).map(([title, value, why]) =>
       `<div class="rule"><div class="rule-head"><b>${esc(title)}</b><span>${esc(value)}</span></div><p>${esc(why)}</p></div>`).join('')}</div>
     <p class="section-label">Swaps for less saturated fat</p>
     <div class="rules">${E.SWAPS.map(([from, to, saves]) =>

@@ -6,3 +6,4 @@ export * from './foods.js';
 export * from './meals.js';
 export * from './nutrition.js';
 export * from './guide.js';
+export * from './settings.js';

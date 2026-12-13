@@ -123,15 +123,45 @@ test('ideas are described in plain words', () => {
   assert.deepEqual(E.tags(E.TOTALS['whey-shake']), ['low sat fat']);
 });
 
-test('the daily basics cover every target', () => {
-  assert.deepEqual(E.BASICS.map(([t]) => t), ['Protein', 'Saturated fat', 'Soluble fiber', 'Fatty fish', 'Training']);
+test('the daily basics cover every target, with your numbers', () => {
+  const def = E.basics(E.normalizeSettings({}));
+  assert.deepEqual(def.map(([t]) => t), ['Protein', 'Saturated fat', 'Soluble fiber', 'Fatty fish', 'Training']);
+  assert.equal(def[0][1], '1.8 g per kg a day');
+  assert.equal(def[1][1], '13 g or less a day');
+  const mine = E.basics(E.normalizeSettings({ weightKg: 60, satFatMax: 12, solFiberMin: 12, fishPerWeek: 3 }));
+  assert.equal(mine[0][1], '108 g a day (1.8 g/kg)');
+  assert.match(mine[0][2], /about 25 g every/);
+  assert.equal(mine[1][1], '12 g or less a day');
+  assert.equal(mine[2][1], '12 g or more a day');
+  assert.equal(mine[3][1], '3 servings a week');
   assert.ok(E.SWAPS.length >= 8);
+});
+
+// ---------- settings ----------
+
+test('settings are checked on load: anything odd falls back to its default', () => {
+  assert.deepEqual(E.normalizeSettings(null), E.DEFAULT_SETTINGS);
+  const s = E.normalizeSettings({ weightKg: 61.234, unit: 'kg', proteinPerKg: 9, satFatMax: 12.4, solFiberMin: 'x', fishPerWeek: 0 });
+  assert.deepEqual(s, { weightKg: 61.2, unit: 'kg', proteinPerKg: 2.2, satFatMax: 12, solFiberMin: 10, fishPerWeek: 1 });
+  assert.equal(E.normalizeSettings({ weightKg: 5 }).weightKg, null);
+  assert.equal(E.normalizeSettings({ proteinPerKg: 1.7000000001 }).proteinPerKg, 1.7);
+});
+
+test('weight is typed in your unit and kept in kg', () => {
+  assert.equal(E.parseWeight('132', 'lb'), 59.9);
+  assert.equal(E.parseWeight('60,5', 'kg'), 60.5);
+  assert.equal(E.parseWeight('', 'lb'), null);
+  assert.equal(E.parseWeight('12', 'kg'), null);
+  assert.equal(E.shownWeight({ weightKg: 59.9, unit: 'lb' }), '132');
+  assert.equal(E.shownWeight({ weightKg: 59.9, unit: 'kg' }), '59.9');
 });
 
 // ---------- release ----------
 
 test('the version agrees everywhere it appears', () => {
   assert.match(E.VERSION, /^\d+\.\d+\.\d+$/);
+  assert.match(E.RELEASED, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(E.fromRelease('2026-12-13'), 'December 13, 2026');
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version, E.VERSION, 'package.json');
   assert.ok(fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes(`const CACHE = 'calidad-${E.VERSION}'`), 'sw.js CACHE');
   assert.ok(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8').includes(`**${E.VERSION}**`), 'CHANGELOG.md');

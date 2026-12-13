@@ -1,4 +1,4 @@
-// The guidance: what each meal is for, the daily basics, and easy swaps.
+// The guidance: what each meal is for, and easy swaps.
 
 // ---------- meals of the day ----------
 
@@ -60,7 +60,7 @@ export const SLOTS = {
   },
 };
 
-// ---------- order and the basics ----------
+// ---------- order ----------
 
 /** The meals, in the order they're shown, and the default for each time of day. */
 export const SLOT_ORDER = ['breakfast', 'lunch', 'dinner', 'snack', 'pre', 'post'];
@@ -71,15 +71,6 @@ export function slotForHour(h) {
   if (h < 17) return 'snack';
   return 'dinner';
 }
-
-/** The daily basics: each target and why it matters, in plain words. */
-export const BASICS = [
-  ['Protein', '1.4–2.2 g per kg a day', 'Muscle, recovery and bone. Spread it out: about 30 g every 3–4 hours.'],
-  ['Saturated fat', '13 g or less a day', 'The biggest food lever on ApoB. Mostly from cheese, butter, cream, coconut, fatty dairy, baked goods and many protein bars.'],
-  ['Soluble fiber', '10 g or more a day', 'Binds cholesterol-rich bile in the gut, which lowers LDL and ApoB. Beans, oats, psyllium, Brussels sprouts, pears.'],
-  ['Fatty fish', '2 servings a week', 'Omega-3s (EPA and DHA) for your heart and inflammation (hs-CRP). A serving is about 3 oz (85 g): salmon, sardines, trout, mackerel.'],
-  ['Training', 'Fed, then refuel', 'Don’t train fasted. Eat something with carbs beforehand, and 25–30 g protein within 30–45 minutes after.'],
-];
 
 // ---------- swaps ----------
 

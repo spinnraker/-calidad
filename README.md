@@ -17,7 +17,17 @@ One screen. Tap a meal at the top: **Breakfast, Lunch, Dinner, Snack, Before tra
 
 **Daily basics** covers the day as a whole: the targets and why they matter, swaps for less saturated fat, and the easiest soluble-fiber add-ons.
 
-The app opens on the meal for the time of day (breakfast before 11, lunch until 3, a snack until 5, then dinner) and remembers what you tapped until midnight. Nothing else is saved, so there's nothing to set up or back up.
+The app opens on the meal for the time of day (breakfast before 11, lunch until 3, a snack until 5, then dinner) and remembers what you tapped until midnight.
+
+**Settings** (⋯ at the top):
+
+| Section | What |
+|---|---|
+| Your targets | Body weight (lb or kg), protein per kg, sat fat ceiling, soluble fiber floor, fatty fish per week. Daily basics shows your numbers, e.g. "108 g a day (1.8 g/kg)". |
+| Backup | Export your targets to a file, or restore them. |
+| App | The version and release date, and **Check for updates**. Updates also install on their own. |
+
+Everything stays on the device.
 
 ### The targets behind it
 
@@ -45,14 +55,15 @@ No build step: the browser loads `src/app/main.js` as an ES module and follows i
 src/
   engine/        pure logic and data, no DOM; tested in test/engine.test.js
     foods.js       the food table           meals.js     the meal library
-    nutrition.js   adding up a meal, tags   guide.js     each meal's guide, daily basics, swaps
+    nutrition.js   adding up a meal, tags   guide.js     each meal's guide, swaps
+    settings.js    your targets, daily basics
     version.js, index.js
   app/           the user interface
-    main.js        start-up                 store.js     the meal on screen
-    views.js       the screen               sheets.js    an idea's detail
-    events.js      taps and keys            updates.js   new-version banner
-    helpers.js, base.js
+    main.js        start-up                 store.js     shared state, saving
+    views.js       the screen               sheets.js    a meal, Settings
+    events.js      taps, typing, keys       updates.js   automatic updates, Check for updates
+    files.js       backup                   toast.js, helpers.js, base.js
 ```
 
-- **State** is tiny: `S` in `store.js` holds the meal on screen and the open idea. Only the meal you last tapped is saved (`calidad:v1`), and only for the day.
+- **State** lives in `S` in `store.js`. Your targets and the meal you last tapped (for the day) are saved in `localStorage` (`calidad:v1`) and checked on load.
 - **Updates and offline**: the app updates itself. `sw.js` fetches every file from the network first (falling back to the saved copy offline or after 3 seconds), so anything pushed to the site shows on the next open. The app checks for a new version on every open, every return to it, and every 30 minutes; when one arrives it reloads by itself, waiting until you close a meal you're reading. Each release bumps the version (`src/engine/version.js`, `package.json`, the `CACHE` name in `sw.js`, `CHANGELOG.md`); `npm test` checks they agree and that every module is in the cache list.
