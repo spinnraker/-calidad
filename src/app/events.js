@@ -1,34 +1,24 @@
-// Page-wide listeners: taps, typing, keys, and noticing a new day.
+// Taps and keys.
 
-import { handle, input } from './actions.js';
-import { today } from './helpers.js';
-import { closeSheet, renderSheet } from './sheets.js';
-import { S } from './store.js';
+import { closeMeal, openMeal } from './sheets.js';
+import { S, saveTab } from './store.js';
+import { applyUpdate } from './updates.js';
 import { render } from './views.js';
+
+const HANDLERS = {
+  tab(ds) { S.tab = ds.tab; saveTab(); render(); },
+  meal(ds) { openMeal(ds.id); },
+  close() { closeMeal(); },
+  'apply-update'() { applyUpdate(); },
+};
 
 document.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el || el.disabled) return;
-  handle(el);
-});
-
-document.addEventListener('input', (ev) => {
-  if (ev.target.dataset && ev.target.dataset.input) input(ev.target);
+  const run = HANDLERS[el.dataset.action];
+  if (run) run(el.dataset);
 });
 
 document.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Escape' && S.sheet) closeSheet();
+  if (ev.key === 'Escape' && S.sheet) closeMeal();
 });
-
-// After midnight, Today is a new day: fresh ideas.
-export function checkDay() {
-  const t = today();
-  if (t !== S.lastToday) {
-    S.lastToday = t;
-    S.more = {};
-    if (S.sheet) renderSheet();
-    render();
-  }
-}
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDay(); });
-setInterval(checkDay, 60000);

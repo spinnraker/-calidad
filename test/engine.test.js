@@ -7,16 +7,6 @@ import * as E from '../src/engine/index.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SLOT_IDS = Object.keys(E.SLOTS);
-// A Wednesday and the Monday that starts its week.
-const WED = '2026-12-16';
-const MON = '2026-12-14';
-
-const withWeight = (kg = 60) => {
-  const st = E.freshState();
-  st.settings.weightKg = kg;
-  return st;
-};
-
 // ---------- the database ----------
 
 test('every meal is built only from foods in the table, with sensible amounts', () => {
@@ -99,111 +89,34 @@ test('fiber boosters are the richest sources, best first', () => {
   for (let i = 1; i < b.length; i++) assert.ok(b[i - 1].solFiber >= b[i].solFiber);
 });
 
-// ---------- targets and the day ----------
+// ---------- the screen ----------
 
-test('protein target comes from weight, and training days add a little', () => {
-  const st = withWeight(60).settings;
-  assert.equal(E.targets(st, 'rest').protein, 108); // 60 × 1.8
-  assert.equal(E.targets(st, 'morning').protein, 120); // 60 × 2.0
-  st.proteinPerKg = 2.2;
-  assert.equal(E.targets(st, 'evening').protein, 132, 'capped at 2.2 g/kg');
-  assert.equal(E.targets(E.freshState().settings, 'rest').protein, null);
+test('every meal button has a guide and ideas', () => {
+  assert.deepEqual([...E.SLOT_ORDER].sort(), SLOT_IDS.slice().sort());
+  for (const slot of E.SLOT_ORDER) {
+    const g = E.SLOTS[slot];
+    assert.ok(g.label && g.aim && g.tips.length >= 2, slot);
+    assert.ok(E.mealsFor(slot).length >= 5, `${slot} needs ideas`);
+  }
 });
 
-test('training days change the meals of the day', () => {
-  assert.deepEqual(E.slotsFor('rest').map((s) => s.id), ['breakfast', 'lunch', 'snack', 'dinner']);
-  assert.deepEqual(E.slotsFor('morning').map((s) => s.id), ['pre', 'post', 'lunch', 'snack', 'dinner']);
-  assert.deepEqual(E.slotsFor('evening').map((s) => s.id), ['breakfast', 'lunch', 'pre', 'post']);
-  const st = E.freshState();
-  st.settings.trainDays = [2];
-  st.settings.trainTime = 'evening';
-  assert.equal(E.trainingFor(st, WED), 'evening');
-  assert.equal(E.trainingFor(st, MON), 'rest');
-  st.days[WED] = { training: 'rest' };
-  assert.equal(E.trainingFor(st, WED), 'rest', 'a day you set wins');
+test('the app opens on the meal for the time of day', () => {
+  assert.equal(E.slotForHour(7), 'breakfast');
+  assert.equal(E.slotForHour(12), 'lunch');
+  assert.equal(E.slotForHour(16), 'snack');
+  assert.equal(E.slotForHour(19), 'dinner');
 });
 
-test('after training can be a full meal it stands in for', () => {
-  const post = E.candidates({ id: 'post', as: 'dinner' });
-  assert.ok(post.some((m) => m.id === 'salmon-brussels-quinoa'));
-  assert.ok(post.some((m) => m.id === 'whey-shake'));
-  assert.ok(post.every((m) => E.TOTALS[m.id].protein >= 25));
-  assert.ok(!E.candidates({ id: 'pre', as: 'snack' }).some((m) => m.id === 'edamame-snack'), 'before training stays light');
+test('ideas are described in plain words', () => {
+  assert.deepEqual(E.tags(E.TOTALS['salmon-brussels-quinoa']), ['fatty fish', 'high fiber', 'higher sat fat']);
+  assert.deepEqual(E.tags(E.TOTALS['oats-whey']), ['high fiber']);
+  assert.deepEqual(E.tags(E.TOTALS['smoked-salmon-toast']), ['some fatty fish']);
+  assert.deepEqual(E.tags(E.TOTALS['whey-shake']), ['low sat fat']);
 });
 
-test('day totals and fatty fish for the week add up from picks', () => {
-  const st = withWeight();
-  st.days[MON] = { picks: { dinner: 'salmon-tacos' } };
-  st.days[WED] = { picks: { breakfast: 'oats-whey', lunch: 'sardine-bean-salad' } };
-  st.days['2026-12-13'] = { picks: { dinner: 'trout-sheet-pan' } }; // the Sunday before: last week
-  const t = E.dayTotals(st, WED);
-  assert.equal(t.protein, 34 + 32);
-  assert.equal(E.weekFish(st, WED), 2);
-  assert.equal(E.weekFish(st, WED, 'lunch'), 1, 'leaving out the meal being chosen');
-});
-
-// ---------- ideas ----------
-
-test('ideas fit the slot and close the day’s gaps', () => {
-  const st = withWeight();
-  const ideas = E.ideasFor(st, WED, { id: 'breakfast' });
-  assert.ok(ideas.length >= 8);
-  assert.ok(ideas.every((x) => x.meal.slots.includes('breakfast')));
-  // Order is stable for a day.
-  assert.deepEqual(E.ideasFor(st, WED, { id: 'breakfast' }).map((x) => x.meal.id), ideas.map((x) => x.meal.id));
-});
-
-test('fatty fish moves up while the week is short, and not once it’s met', () => {
-  const st = withWeight();
-  const rank = () => E.ideasFor(st, WED, { id: 'dinner' }).slice(0, 5).filter((x) => x.totals.fish > 0).length;
-  const short = rank();
-  st.days[MON] = { picks: { lunch: 'salmon-bean-salad', dinner: 'salmon-tacos' } };
-  const met = rank();
-  assert.ok(short > met, `fish in top 5: ${short} short vs ${met} met`);
-});
-
-test('a day already heavy in sat fat steers away from more', () => {
-  const st = withWeight();
-  st.days[WED] = { picks: { breakfast: 'egg-white-toast', lunch: 'lentil-salmon-brussels', snack: 'apple-almonds-egg' } };
-  const room = st.settings.satFatMax - E.dayTotals(st, WED).satFat;
-  const top = E.ideasFor(st, WED, { id: 'dinner' })[0];
-  assert.ok(top.totals.satFat <= room, `${top.meal.id} fits in ${room} g`);
-});
-
-test('a meal already picked today drops down the list for another slot', () => {
-  const st = withWeight();
-  const before = E.ideasFor(st, WED, { id: 'dinner' }).map((x) => x.meal.id);
-  st.days[WED] = { picks: { lunch: before[0] } };
-  assert.notEqual(E.ideasFor(st, WED, { id: 'dinner' })[0].meal.id, before[0]);
-});
-
-test('reasons explain the pick in words', () => {
-  const st = withWeight();
-  const r = E.reasonsFor(st, WED, 'dinner', 'salmon-brussels-quinoa');
-  assert.ok(r.some((x) => /Fatty fish: 0 of 2/.test(x)));
-});
-
-// ---------- saved data ----------
-
-test('saved data is checked on load; anything unreadable is skipped and counted', () => {
-  const { state, dropped } = E.normalize({
-    settings: { weightKg: 61.234, unit: 'kg', proteinPerKg: 9, satFatMax: 12, trainDays: [0, 2, 2, 9], trainTime: 'noon' },
-    days: {
-      [WED]: { training: 'evening', picks: { dinner: 'trout-sheet-pan', lunch: 'no-such-meal', brunch: 'oats-whey' } },
-      'not-a-date': { picks: {} },
-    },
-    favorites: ['oats-whey', 'oats-whey', 'gone'],
-  });
-  assert.equal(state.settings.weightKg, 61.2);
-  assert.equal(state.settings.unit, 'kg');
-  assert.equal(state.settings.proteinPerKg, 2.2);
-  assert.equal(state.settings.satFatMax, 12);
-  assert.deepEqual(state.settings.trainDays, [0, 2]);
-  assert.equal(state.settings.trainTime, 'morning');
-  assert.deepEqual(state.days[WED], { training: 'evening', picks: { dinner: 'trout-sheet-pan' } });
-  assert.deepEqual(state.favorites, ['oats-whey']);
-  assert.equal(dropped, 4);
-  assert.deepEqual(E.normalize(null).state, E.freshState());
+test('the daily basics cover every target', () => {
+  assert.deepEqual(E.BASICS.map(([t]) => t), ['Protein', 'Saturated fat', 'Soluble fiber', 'Fatty fish', 'Training']);
+  assert.ok(E.SWAPS.length >= 8);
 });
 
 // ---------- release ----------

@@ -1,40 +1,26 @@
-// App state shared by every module (S), and saving it to the device.
+// App state shared by every module (S). Nothing needs saving: the app only
+// remembers which meal you were looking at.
 
 import * as E from '../engine/index.js';
 import { STORE } from './base.js';
 
-/** Everything that changes while the app runs, in one place. main.js fills in `state` on start. */
 export const S = {
-  state: null,      // the saved data: settings, days, favorites
-  view: 'today',    // the tab on screen: today, ideas, guide
-  sheet: null,      // the full-screen sheet that's open, if any
-  opener: null,     // what had focus before the sheet opened
-  lastToday: '',    // to notice midnight
-  more: {},         // slot id → how many "More ideas" taps today
-  filter: { slot: 'all', q: '', fish: false, fav: false, fiber: false }, // the Ideas tab
-  toasting: false,  // a toast is on screen
+  tab: E.slotForHour(new Date().getHours()), // breakfast … post, or 'basics'
+  sheet: null,      // the meal that's open, if any
+  opener: null,     // what had focus before it opened
   swReg: null,      // the service worker registration
-  updateReady: false,
 };
 
-// ---------- storage ----------
+const TABS = [...E.SLOT_ORDER, 'basics'];
 
-export function load() {
-  let raw = null;
+export function loadTab() {
   try {
-    raw = localStorage.getItem(STORE);
-    if (raw) {
-      const { state: s, dropped } = E.normalize(JSON.parse(raw));
-      if (dropped) localStorage.setItem(`${STORE}:unreadable:${Date.now()}`, raw);
-      return s;
-    }
-  } catch (e) {
-    // Unreadable data: keep a copy instead of overwriting it on the next save.
-    try { if (raw) localStorage.setItem(`${STORE}:unreadable:${Date.now()}`, raw); } catch (e2) { /* storage unavailable */ }
-  }
-  return E.freshState();
+    const saved = JSON.parse(localStorage.getItem(STORE) || '{}');
+    // A choice from earlier today wins; otherwise go by the time of day.
+    if (TABS.includes(saved.tab) && saved.day === new Date().toDateString()) S.tab = saved.tab;
+  } catch (e) { /* storage unavailable */ }
 }
 
-export function save() {
-  try { localStorage.setItem(STORE, JSON.stringify(S.state)); } catch (e) { /* storage unavailable */ }
+export function saveTab() {
+  try { localStorage.setItem(STORE, JSON.stringify({ tab: S.tab, day: new Date().toDateString() })); } catch (e) { /* storage unavailable */ }
 }

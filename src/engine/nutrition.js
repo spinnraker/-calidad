@@ -81,3 +81,18 @@ export function fiberBoosters(n = 10) {
     .slice(0, n)
     .map(([id, food]) => ({ id, ...food }));
 }
+
+/** A few plain words about a meal, for the idea list. */
+export function tags(t) {
+  const out = [];
+  if (t.fish >= 1) out.push('fatty fish');
+  else if (t.fish > 0) out.push('some fatty fish');
+  if (t.solFiber >= 3) out.push('high fiber');
+  if (t.satFat <= 1.5) out.push('low sat fat');
+  else if (t.satFat >= 3.5) out.push('higher sat fat');
+  return out;
+}
+
+export function mealsFor(slot) {
+  return MEALS.filter((meal) => meal.slots.includes(slot));
+}
