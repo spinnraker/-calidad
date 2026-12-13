@@ -138,3 +138,13 @@ test('every app and engine module is in the offline cache list, and nothing else
   const listed = [...sw.matchAll(/^  '([^']+)',$/gm)].map((m) => m[1]).filter((f) => f !== './');
   for (const f of listed) assert.ok(fs.existsSync(path.join(root, f)), `${f} is listed in sw.js but doesn't exist`);
 });
+
+test('the app updates itself: network first, no update banner', () => {
+  const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  assert.match(sw, /fetch\(e\.request, \{ cache: 'no-cache' \}\)/, 'files come from the network first');
+  assert.match(sw, /skipWaiting\(\)/);
+  assert.match(sw, /clients\.claim\(\)/);
+  const up = fs.readFileSync(path.join(root, 'src/app/updates.js'), 'utf8');
+  assert.match(up, /updateViaCache: 'none'/, 'sw.js is checked on the server, not from a cache');
+  assert.match(up, /location\.reload\(\)/, 'reloads into a new version by itself');
+});

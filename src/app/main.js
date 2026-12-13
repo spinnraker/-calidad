@@ -6,7 +6,7 @@ import { loadTab } from './store.js';
 import { render } from './views.js';
 
 import './events.js';   // taps and keys
-import './updates.js';  // service worker and update banner
+import './updates.js';  // service worker and automatic updates
 
 loadTab();
 // For checking the app from the browser console.

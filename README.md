@@ -9,7 +9,7 @@ npm start          # http://localhost:8080
 npm test           # engine tests
 ```
 
-No dependencies and no build step. To put it on your iPhone, host the folder on any static host (GitHub Pages works: Settings → Pages → deploy from this branch), open it in Safari, then Share → Add to Home Screen. It runs full-screen and offline.
+No dependencies and no build step. To put it on your iPhone, host the folder on any static host (GitHub Pages works: Settings → Pages → deploy from this branch), open it in Safari, then Share → Add to Home Screen. It runs full-screen, works offline, and updates itself whenever you push a change.
 
 ## What it does
 
@@ -55,4 +55,4 @@ src/
 ```
 
 - **State** is tiny: `S` in `store.js` holds the meal on screen and the open idea. Only the meal you last tapped is saved (`calidad:v1`), and only for the day.
-- **Offline**: `sw.js` caches every file. Each release bumps the version (`src/engine/version.js`, `package.json`, the `CACHE` name in `sw.js`, `CHANGELOG.md`); `npm test` checks they agree and that every module is in the cache list.
+- **Updates and offline**: the app updates itself. `sw.js` fetches every file from the network first (falling back to the saved copy offline or after 3 seconds), so anything pushed to the site shows on the next open. The app checks for a new version on every open, every return to it, and every 30 minutes; when one arrives it reloads by itself, waiting until you close a meal you're reading. Each release bumps the version (`src/engine/version.js`, `package.json`, the `CACHE` name in `sw.js`, `CHANGELOG.md`); `npm test` checks they agree and that every module is in the cache list.

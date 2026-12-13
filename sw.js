@@ -1,5 +1,7 @@
-// Offline support: serve the app shell from cache, refresh it in the background.
-const CACHE = 'calidad-1.1.0'; // keep in step with VERSION in src/engine/version.js
+// Offline support and automatic updates. Every file comes from the network
+// first, so a change on the server shows up on the next open; the cache is the
+// fallback when offline or when the network takes more than 3 seconds.
+const CACHE = 'calidad-1.2.0'; // keep in step with VERSION in src/engine/version.js
 const FILES = [
   './',
   'index.html',
@@ -38,19 +40,24 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+const TIMEOUT_MS = 3000;
+
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(
-    caches.open(CACHE).then((cache) =>
-      cache.match(e.request).then((hit) => {
-        const fresh = fetch(e.request)
-          .then((res) => {
-            if (res.ok) cache.put(e.request, res.clone());
-            return res;
-          })
-          .catch(() => hit);
-        return hit || fresh;
-      })
-    )
-  );
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    // no-cache: always ask the server whether the file changed (GitHub Pages
+    // otherwise lets browsers keep a copy for 10 minutes).
+    const network = fetch(e.request, { cache: 'no-cache' }).then((res) => {
+      if (res.ok) cache.put(e.request, res.clone());
+      return res;
+    });
+    const slow = new Promise((resolve) => setTimeout(resolve, TIMEOUT_MS));
+    try {
+      const res = await Promise.race([network, slow]);
+      if (res) return res;
+    } catch (err) { /* offline: fall back to the cache */ }
+    const hit = await cache.match(e.request, { ignoreSearch: true });
+    return hit || network;
+  })());
 });
